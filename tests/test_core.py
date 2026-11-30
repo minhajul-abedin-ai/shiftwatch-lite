@@ -29,6 +29,14 @@ class DriftTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             js_divergence([1],[1,2])
 
+    def test_large_finite_probability_masses(self):
+        reference = [1e308, 1e308]
+        current = [1e308, 0.0]
+        self.assertGreater(psi(reference, current), 0)
+        self.assertGreater(js_divergence(reference, current), 0)
+        self.assertAlmostEqual(psi(reference, reference), 0)
+        self.assertAlmostEqual(js_divergence(reference, reference), 0)
+
     def test_bins(self):
         with self.assertRaises(ValueError):
             drift_report([1,2],[1,2], n_bins=1)
