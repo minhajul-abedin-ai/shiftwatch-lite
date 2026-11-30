@@ -48,16 +48,26 @@ def _smooth(probabilities, epsilon):
     return [(p + epsilon) / total for p in probabilities]
 
 
+def _normalize_probabilities(probabilities):
+    """Normalize nonnegative finite masses without overflowing their sum."""
+    scale = max(probabilities)
+    if scale <= 0:
+        raise ValueError('Each probability vector must have positive mass')
+    scaled = [p / scale for p in probabilities]
+    total = sum(scaled)
+    return [p / total for p in scaled]
+
+
 def psi(reference_probs, current_probs, epsilon=1e-6):
     """Population stability index using smoothed, normalized probabilities."""
     if len(reference_probs) != len(current_probs) or not reference_probs:
         raise ValueError('Probability vectors must have the same nonzero length')
     if any(not math.isfinite(p) or p < 0 for p in [*reference_probs, *current_probs]):
         raise ValueError('Probabilities must be finite and nonnegative')
-    if sum(reference_probs) <= 0 or sum(current_probs) <= 0:
+    if max(reference_probs) <= 0 or max(current_probs) <= 0:
         raise ValueError('Each probability vector must have positive mass')
-    a = _smooth([p/sum(reference_probs) for p in reference_probs], epsilon)
-    b = _smooth([p/sum(current_probs) for p in current_probs], epsilon)
+    a = _smooth(_normalize_probabilities(reference_probs), epsilon)
+    b = _smooth(_normalize_probabilities(current_probs), epsilon)
     return sum((x-y) * math.log(x/y) for x, y in zip(a,b))
 
 
@@ -67,10 +77,10 @@ def js_divergence(reference_probs, current_probs, epsilon=1e-6):
         raise ValueError('Probability vectors must have the same nonzero length')
     if any(not math.isfinite(p) or p < 0 for p in [*reference_probs, *current_probs]):
         raise ValueError('Probabilities must be finite and nonnegative')
-    if sum(reference_probs) <= 0 or sum(current_probs) <= 0:
+    if max(reference_probs) <= 0 or max(current_probs) <= 0:
         raise ValueError('Each probability vector must have positive mass')
-    a = _smooth([p/sum(reference_probs) for p in reference_probs], epsilon)
-    b = _smooth([p/sum(current_probs) for p in current_probs], epsilon)
+    a = _smooth(_normalize_probabilities(reference_probs), epsilon)
+    b = _smooth(_normalize_probabilities(current_probs), epsilon)
     m = [(x+y)/2 for x,y in zip(a,b)]
     return sum((x*math.log(x/z)+y*math.log(y/z))/2 for x,y,z in zip(a,b,m))
 
