@@ -47,6 +47,14 @@ class DriftTests(unittest.TestCase):
         self.assertAlmostEqual(psi(reference, reference), 0)
         self.assertAlmostEqual(js_divergence(reference, reference), 0)
 
+    def test_minimum_positive_smoothing_stays_finite(self):
+        # x/y overflows for the smallest positive float even though PSI is finite.
+        epsilon = math.ulp(0.0)
+        result = psi([1.0, 0.0], [0.0, 1.0], epsilon=epsilon)
+        self.assertTrue(math.isfinite(result))
+        self.assertGreater(result, 0)
+        self.assertTrue(math.isfinite(js_divergence([1.0, 0.0], [0.0, 1.0], epsilon=epsilon)))
+
     def test_invalid_smoothing_parameters(self):
         for epsilon in (0.0, -1e-6, 1.0, float('nan'), float('inf')):
             with self.subTest(epsilon=epsilon):
