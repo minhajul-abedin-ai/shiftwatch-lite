@@ -100,6 +100,19 @@ class DriftTests(unittest.TestCase):
                         self.assertGreaterEqual(j, -1e-12)
                         self.assertLessEqual(j, math.log(2) + 1e-12)
 
+    def test_common_scale_invariance_across_extreme_magnitudes(self):
+        # A probability mass vector represents proportions, not absolute units.
+        reference = [1.0, 2.0, 3.0]
+        current = [3.0, 2.0, 1.0]
+        baseline_psi = psi(reference, current)
+        baseline_js = js_divergence(reference, current)
+        for factor in (1e-200, 1e-100, 1e100, 1e200):
+            with self.subTest(factor=factor):
+                scaled_reference = [factor * x for x in reference]
+                scaled_current = [factor * x for x in current]
+                self.assertAlmostEqual(psi(scaled_reference, scaled_current), baseline_psi, places=12)
+                self.assertAlmostEqual(js_divergence(scaled_reference, scaled_current), baseline_js, places=12)
+
     def test_bins(self):
         with self.assertRaises(ValueError):
             drift_report([1,2],[1,2], n_bins=1)
