@@ -37,6 +37,24 @@ class DriftTests(unittest.TestCase):
         self.assertAlmostEqual(psi(reference, reference), 0)
         self.assertAlmostEqual(js_divergence(reference, reference), 0)
 
+    def test_subnormal_probability_masses(self):
+        # Smallest positive subnormal: summing or scaling must not erase drift.
+        tiny = math.ulp(0.0)
+        reference = [tiny, tiny]
+        current = [tiny, 0.0]
+        self.assertGreater(psi(reference, current), 0)
+        self.assertGreater(js_divergence(reference, current), 0)
+        self.assertAlmostEqual(psi(reference, reference), 0)
+        self.assertAlmostEqual(js_divergence(reference, reference), 0)
+
+    def test_invalid_smoothing_parameters(self):
+        for epsilon in (0.0, -1e-6, 1.0, float('nan'), float('inf')):
+            with self.subTest(epsilon=epsilon):
+                with self.assertRaises(ValueError):
+                    psi([1.0, 0.0], [0.0, 1.0], epsilon=epsilon)
+                with self.assertRaises(ValueError):
+                    js_divergence([1.0, 0.0], [0.0, 1.0], epsilon=epsilon)
+
     def test_bins(self):
         with self.assertRaises(ValueError):
             drift_report([1,2],[1,2], n_bins=1)
