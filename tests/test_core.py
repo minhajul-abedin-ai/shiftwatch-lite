@@ -82,6 +82,24 @@ class DriftTests(unittest.TestCase):
                 self.assertAlmostEqual(psi(reference, reference, epsilon=epsilon), 0)
                 self.assertAlmostEqual(js_divergence(reference, reference, epsilon=epsilon), 0)
 
+    def test_seeded_extreme_dynamic_range_invariants(self):
+        # Reproducible small sample of the independent numerical stress audit.
+        import random
+        rng = random.Random(20261201)
+        for n in (2, 3, 10, 100):
+            for case in range(16):
+                reference = [10.0 ** rng.uniform(-320, 308) for _ in range(n)]
+                current = [10.0 ** rng.uniform(-320, 308) for _ in range(n)]
+                for epsilon in (math.ulp(0.0), 1e-6, math.nextafter(1.0, 0.0)):
+                    with self.subTest(n=n, case=case, epsilon=epsilon):
+                        p = psi(reference, current, epsilon=epsilon)
+                        j = js_divergence(reference, current, epsilon=epsilon)
+                        self.assertTrue(math.isfinite(p))
+                        self.assertGreaterEqual(p, -1e-12)
+                        self.assertTrue(math.isfinite(j))
+                        self.assertGreaterEqual(j, -1e-12)
+                        self.assertLessEqual(j, math.log(2) + 1e-12)
+
     def test_bins(self):
         with self.assertRaises(ValueError):
             drift_report([1,2],[1,2], n_bins=1)
