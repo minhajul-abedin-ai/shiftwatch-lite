@@ -39,7 +39,7 @@ Distribution-shift monitoring is relevant to electricity-demand forecasting and 
 
 ## Project structure
 - `shiftwatch/`: package and CLI
-- `tests/`: six unit tests
+- `tests/`: unit tests covering drift metrics, invalid inputs, numerical extremes, and scale invariance
 - `examples/`: synthetic CSV examples
 - `.github/workflows/tests.yml`: GitHub Actions CI
 
