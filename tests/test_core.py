@@ -63,6 +63,25 @@ class DriftTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     js_divergence([1.0, 0.0], [0.0, 1.0], epsilon=epsilon)
 
+    def test_long_sparse_vectors_extreme_smoothing(self):
+        # Thousands of bins must preserve finite, symmetric drift metrics.
+        n = 4096
+        reference = [1.0] + [0.0] * (n - 1)
+        current = [0.0, 1.0] + [0.0] * (n - 2)
+        for epsilon in (math.ulp(0.0), math.nextafter(1.0, 0.0)):
+            with self.subTest(epsilon=epsilon):
+                p = psi(reference, current, epsilon=epsilon)
+                j = js_divergence(reference, current, epsilon=epsilon)
+                self.assertTrue(math.isfinite(p))
+                self.assertGreater(p, 0)
+                self.assertTrue(math.isfinite(j))
+                self.assertGreater(j, 0)
+                self.assertLessEqual(j, math.log(2))
+                self.assertAlmostEqual(p, psi(current, reference, epsilon=epsilon))
+                self.assertAlmostEqual(j, js_divergence(current, reference, epsilon=epsilon))
+                self.assertAlmostEqual(psi(reference, reference, epsilon=epsilon), 0)
+                self.assertAlmostEqual(js_divergence(reference, reference, epsilon=epsilon), 0)
+
     def test_bins(self):
         with self.assertRaises(ValueError):
             drift_report([1,2],[1,2], n_bins=1)
