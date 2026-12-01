@@ -113,6 +113,12 @@ class DriftTests(unittest.TestCase):
                 self.assertAlmostEqual(psi(scaled_reference, scaled_current), baseline_psi, places=12)
                 self.assertAlmostEqual(js_divergence(scaled_reference, scaled_current), baseline_js, places=12)
 
+    def test_js_near_identical_nonnegative(self):
+        # Previously returned about -1.11e-16 from floating-point cancellation.
+        reference = [0.8763676264726689, 0.3146778807984779]
+        current = [0.8763676264729413, 0.31467788079841225]
+        self.assertGreaterEqual(js_divergence(reference, current), 0.0)
+
     def test_bins(self):
         with self.assertRaises(ValueError):
             drift_report([1,2],[1,2], n_bins=1)
