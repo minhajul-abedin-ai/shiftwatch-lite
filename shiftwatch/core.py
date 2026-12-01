@@ -68,7 +68,7 @@ def psi(reference_probs, current_probs, epsilon=1e-6):
         raise ValueError('Each probability vector must have positive mass')
     a = _smooth(_normalize_probabilities(reference_probs), epsilon)
     b = _smooth(_normalize_probabilities(current_probs), epsilon)
-    return sum((x-y) * math.log(x/y) for x, y in zip(a,b))
+    return sum((x-y) * (math.log(x) - math.log(y)) for x, y in zip(a,b))
 
 
 def js_divergence(reference_probs, current_probs, epsilon=1e-6):
