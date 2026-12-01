@@ -82,7 +82,7 @@ def js_divergence(reference_probs, current_probs, epsilon=1e-6):
     a = _smooth(_normalize_probabilities(reference_probs), epsilon)
     b = _smooth(_normalize_probabilities(current_probs), epsilon)
     m = [(x+y)/2 for x,y in zip(a,b)]
-    return sum((x*math.log(x/z)+y*math.log(y/z))/2 for x,y,z in zip(a,b,m))
+    # Roundoff can make a theoretically nonnegative JS divergence slightly negative.\n    return max(0.0, math.fsum((x*math.log(x/z)+y*math.log(y/z))/2 for x,y,z in zip(a,b,m)))
 
 
 def drift_report(reference, current, n_bins=10, epsilon=1e-6):
