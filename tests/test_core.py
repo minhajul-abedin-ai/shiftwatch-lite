@@ -129,6 +129,17 @@ class DriftTests(unittest.TestCase):
         current = [0.8763676264729413, 0.31467788079841225]
         self.assertGreaterEqual(js_divergence(reference, current), 0.0)
 
+    def test_duplicate_heavy_reference_detects_lost_rare_value(self):
+        # Right-side binning previously grouped both 0 and 1 into one bin.
+        reference = [0.0] * 99 + [1.0]
+        current = [0.0] * 100
+        report = drift_report(reference, current, n_bins=10)
+        self.assertEqual(report['bin_edges'], [0.0])
+        self.assertEqual(report['reference_proportions'], [0.99, 0.01])
+        self.assertEqual(report['current_proportions'], [1.0, 0.0])
+        self.assertGreater(report['psi'], 0.0)
+        self.assertGreater(report['js_divergence_nats'], 0.0)
+
     def test_bins(self):
         with self.assertRaises(ValueError):
             drift_report([1,2],[1,2], n_bins=1)
