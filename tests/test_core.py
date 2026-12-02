@@ -23,6 +23,16 @@ class DriftTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 drift_report(bad, [1])
 
+    def test_oversized_integer_observation_is_validation_error(self):
+        # Converting a valid Python int beyond float range raises OverflowError.
+        huge = 10 ** 400
+        for sample in ([huge], [-huge]):
+            with self.subTest(sample=sample[0]):
+                with self.assertRaises(ValueError):
+                    drift_report(sample, [1.0])
+                with self.assertRaises(ValueError):
+                    drift_report([1.0], sample)
+
     def test_invalid_probability(self):
         with self.assertRaises(ValueError):
             psi([0,0],[1,0])
