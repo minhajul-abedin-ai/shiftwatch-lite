@@ -3,7 +3,7 @@
 Metrics are descriptive and are not statistical hypothesis tests.
 """
 import math
-from bisect import bisect_right
+from bisect import bisect_left
 
 
 def _clean(values):
@@ -43,7 +43,7 @@ def _bins(reference, n_bins):
 def _distribution(values, edges):
     counts = [0] * (len(edges) + 1)
     for v in values:
-        counts[bisect_right(edges, v)] += 1
+        counts[bisect_left(edges, v)] += 1
     return [c / len(values) for c in counts]
 
 
