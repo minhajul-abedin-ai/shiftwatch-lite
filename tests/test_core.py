@@ -140,6 +140,16 @@ class DriftTests(unittest.TestCase):
         self.assertGreater(report['psi'], 0.0)
         self.assertGreater(report['js_divergence_nats'], 0.0)
 
+    def test_exact_quantile_edges_use_lower_bin(self):
+        # For a distinct-value reference, equality with an edge belongs below it.
+        reference = [0.0, 1.0, 2.0, 3.0, 4.0]
+        report = drift_report(reference, [1.0, 2.0, 3.0], n_bins=4)
+        self.assertEqual(report['bin_edges'], [1.0, 2.0, 3.0])
+        self.assertEqual(report['reference_proportions'], [0.4, 0.2, 0.2, 0.2])
+        self.assertEqual(report['current_proportions'], [1 / 3, 1 / 3, 1 / 3, 0.0])
+        self.assertGreater(report['psi'], 0.0)
+        self.assertGreater(report['js_divergence_nats'], 0.0)
+
     def test_bins(self):
         with self.assertRaises(ValueError):
             drift_report([1,2],[1,2], n_bins=1)
