@@ -34,7 +34,16 @@ def _bins(reference, n_bins):
         pos = i * (len(sorted_ref) - 1) / n_bins
         low = int(pos)
         frac = pos - low
-        edge = sorted_ref[low] * (1-frac) + sorted_ref[min(low+1, len(sorted_ref)-1)] * frac
+        left = sorted_ref[low]
+        right = sorted_ref[min(low+1, len(sorted_ref)-1)]
+        # Weighted sums can underflow for identical subnormal values.
+        # Same-sign differences cannot overflow; opposite-sign differences can.
+        if left == right:
+            edge = left
+        elif (left >= 0) == (right >= 0):
+            edge = left + (right - left) * frac
+        else:
+            edge = left * (1-frac) + right * frac
         if not edges or edge > edges[-1]:
             edges.append(edge)
     return edges
