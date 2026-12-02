@@ -150,6 +150,20 @@ class DriftTests(unittest.TestCase):
         self.assertGreater(report['psi'], 0.0)
         self.assertGreater(report['js_divergence_nats'], 0.0)
 
+    def test_subnormal_quantile_edges_preserve_reference_range(self):
+        # A weighted sum of identical minimum subnormals rounds to zero.
+        tiny = math.ulp(0.0)
+        for reference, current, expected_edge in (
+            ([tiny, tiny], [2 * tiny], tiny),
+            ([-tiny, -tiny], [0.0], -tiny),
+        ):
+            with self.subTest(reference=reference):
+                report = drift_report(reference, current, n_bins=2)
+                self.assertEqual(report['bin_edges'], [expected_edge])
+                self.assertEqual(report['reference_proportions'], [1.0, 0.0])
+                self.assertEqual(report['current_proportions'], [0.0, 1.0])
+                self.assertGreater(report['psi'], 0.0)
+
     def test_bins(self):
         with self.assertRaises(ValueError):
             drift_report([1,2],[1,2], n_bins=1)
