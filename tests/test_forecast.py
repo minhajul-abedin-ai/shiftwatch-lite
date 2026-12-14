@@ -25,3 +25,17 @@ class ForecastTests(unittest.TestCase):
                     rows([1, 2, float("nan")])]:
             with self.assertRaises(ValueError):
                 evaluate(bad, 2, 2)
+
+    def test_reject_naive_timestamp_and_negative_demand(self):
+        naive = [(datetime(2020, 1, 1) + timedelta(hours=i), v)
+                 for i, v in enumerate([1, 2, 3])]
+        with self.assertRaises(ValueError):
+            evaluate(naive, 2, 1)
+        with self.assertRaises(ValueError):
+            evaluate(rows([1, 2, -1]), 2, 1)
+
+    def test_reject_invalid_window_configuration(self):
+        with self.assertRaises(ValueError):
+            evaluate(rows([1, 2, 3]), 1, 1)
+        with self.assertRaises(ValueError):
+            evaluate(rows([1, 2, 3]), 2, 0)
