@@ -34,6 +34,20 @@ class ForecastTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate(rows([1, 2, -1]), 2, 1)
 
+    def test_reject_non_numeric_and_boolean_demand(self):
+        for invalid in ("3", True, None):
+            with self.subTest(invalid=invalid):
+                bad = rows([1, 2, 3])
+                bad[-1] = (bad[-1][0], invalid)
+                with self.assertRaises(ValueError):
+                    evaluate(bad, 2, 1)
+
+    def test_reject_boolean_or_non_integer_window_sizes(self):
+        for train_size, window_size in ((True, 1), (2, True), (2.0, 1)):
+            with self.subTest(train_size=train_size, window_size=window_size):
+                with self.assertRaises(ValueError):
+                    evaluate(rows([1, 2, 3]), train_size, window_size)
+
     def test_reject_invalid_window_configuration(self):
         with self.assertRaises(ValueError):
             evaluate(rows([1, 2, 3]), 1, 1)
