@@ -19,8 +19,11 @@ def evaluate(rows, train_size, window_size):
     for i, (stamp, value) in enumerate(rows):
         if not isinstance(stamp, datetime) or stamp.utcoffset() != timedelta(0):
             raise ValueError("Require UTC timestamps")
-        if (isinstance(value, bool) or not isinstance(value, (int, float))
-                or not math.isfinite(value) or value < 0):
+        try:
+            finite_value = math.isfinite(value) if isinstance(value, (int, float)) and not isinstance(value, bool) else False
+        except OverflowError:
+            finite_value = False
+        if not finite_value or value < 0:
             raise ValueError("Require finite nonnegative numeric demand")
         if i and stamp - rows[i-1][0] != rows[1][0] - rows[0][0]:
             raise ValueError("Require regular sampling without gaps")

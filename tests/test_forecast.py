@@ -42,6 +42,10 @@ class ForecastTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     evaluate(bad, 2, 1)
 
+    def test_reject_oversized_integer_demand(self):
+        with self.assertRaises(ValueError):
+            evaluate(rows([1, 2, 10 ** 1000]), 2, 1)
+
     def test_reject_boolean_or_non_integer_window_sizes(self):
         for train_size, window_size in ((True, 1), (2, True), (2.0, 1)):
             with self.subTest(train_size=train_size, window_size=window_size):
