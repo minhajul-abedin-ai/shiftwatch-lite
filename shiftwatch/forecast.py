@@ -9,13 +9,19 @@ from .core import drift_report
 
 
 def evaluate(rows, train_size, window_size):
-    """Rows are (UTC datetime, demand); previous actual is available at prediction."""
+    """Rows are (UTC datetime, finite nonnegative demand) pairs."""
     rows = list(rows)
+    if (isinstance(train_size, bool) or not isinstance(train_size, int)
+            or isinstance(window_size, bool) or not isinstance(window_size, int)):
+        raise ValueError("train_size and window_size must be integers")
     if not 2 <= train_size < len(rows) or window_size < 1:
         raise ValueError("Require at least two reference rows and one test row")
     for i, (stamp, value) in enumerate(rows):
-        if stamp.utcoffset() != timedelta(0) or not math.isfinite(value) or value < 0:
-            raise ValueError("Require UTC timestamps and finite nonnegative demand")
+        if not isinstance(stamp, datetime) or stamp.utcoffset() != timedelta(0):
+            raise ValueError("Require UTC timestamps")
+        if (isinstance(value, bool) or not isinstance(value, (int, float))
+                or not math.isfinite(value) or value < 0):
+            raise ValueError("Require finite nonnegative numeric demand")
         if i and stamp - rows[i-1][0] != rows[1][0] - rows[0][0]:
             raise ValueError("Require regular sampling without gaps")
         if i and stamp <= rows[i-1][0]:
