@@ -65,6 +65,16 @@ class DriftTests(unittest.TestCase):
         self.assertGreater(result, 0)
         self.assertTrue(math.isfinite(js_divergence([1.0, 0.0], [0.0, 1.0], epsilon=epsilon)))
 
+    def test_invalid_probability_mass_types_and_oversized_integers(self):
+        invalid = (True, "1", 10 ** 400, -(10 ** 400))
+        for value in invalid:
+            with self.subTest(value_type=type(value).__name__, value=value if isinstance(value, (bool, str)) else "large integer"):
+                for metric in (psi, js_divergence):
+                    with self.assertRaisesRegex(ValueError, "finite and nonnegative"):
+                        metric([value, 1], [1, 1])
+                    with self.assertRaisesRegex(ValueError, "finite and nonnegative"):
+                        metric([1, 1], [value, 1])
+
     def test_invalid_smoothing_parameters(self):
         for epsilon in (0.0, -1e-6, 1.0, float('nan'), float('inf')):
             with self.subTest(epsilon=epsilon):
