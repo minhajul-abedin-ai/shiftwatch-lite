@@ -102,8 +102,7 @@ def js_divergence(reference_probs, current_probs, epsilon=1e-6):
     """Jensen-Shannon divergence in nats (bounded by ln(2))."""
     if len(reference_probs) != len(current_probs) or not reference_probs:
         raise ValueError('Probability vectors must have the same nonzero length')
-    if any(not math.isfinite(p) or p < 0 for p in [*reference_probs, *current_probs]):
-        raise ValueError('Probabilities must be finite and nonnegative')
+    _validate_probability_masses(reference_probs, current_probs)
     if max(reference_probs) <= 0 or max(current_probs) <= 0:
         raise ValueError('Each probability vector must have positive mass')
     a = _smooth(_normalize_probabilities(reference_probs), epsilon)
