@@ -24,7 +24,6 @@ class DriftTests(unittest.TestCase):
                 drift_report(bad, [1])
 
     def test_oversized_integer_observation_is_validation_error(self):
-        # Converting a valid Python int beyond float range raises OverflowError.
         huge = 10 ** 400
         for sample in ([huge], [-huge]):
             with self.subTest(sample=sample[0]):
@@ -48,7 +47,6 @@ class DriftTests(unittest.TestCase):
         self.assertAlmostEqual(js_divergence(reference, reference), 0)
 
     def test_subnormal_probability_masses(self):
-        # Smallest positive subnormal: summing or scaling must not erase drift.
         tiny = math.ulp(0.0)
         reference = [tiny, tiny]
         current = [tiny, 0.0]
@@ -58,7 +56,6 @@ class DriftTests(unittest.TestCase):
         self.assertAlmostEqual(js_divergence(reference, reference), 0)
 
     def test_minimum_positive_smoothing_stays_finite(self):
-        # x/y overflows for the smallest positive float even though PSI is finite.
         epsilon = math.ulp(0.0)
         result = psi([1.0, 0.0], [0.0, 1.0], epsilon=epsilon)
         self.assertTrue(math.isfinite(result))
@@ -76,15 +73,14 @@ class DriftTests(unittest.TestCase):
                         metric([1, 1], [value, 1])
 
     def test_invalid_smoothing_parameters(self):
-        for epsilon in (0.0, -1e-6, 1.0, float('nan'), float('inf')):
-            with self.subTest(epsilon=epsilon):
-                with self.assertRaises(ValueError):
-                    psi([1.0, 0.0], [0.0, 1.0], epsilon=epsilon)
-                with self.assertRaises(ValueError):
-                    js_divergence([1.0, 0.0], [0.0, 1.0], epsilon=epsilon)
+        invalid = (0.0, -1e-6, 1.0, float('nan'), float('inf'), True, "0.1", 10 ** 400, None)
+        for epsilon in invalid:
+            with self.subTest(epsilon=epsilon if isinstance(epsilon, (str, bool, type(None), float)) else "large integer"):
+                for metric in (psi, js_divergence):
+                    with self.assertRaisesRegex(ValueError, "epsilon must be a finite number between 0 and 1"):
+                        metric([1.0, 0.0], [0.0, 1.0], epsilon=epsilon)
 
     def test_long_sparse_vectors_extreme_smoothing(self):
-        # Thousands of bins must preserve finite, symmetric drift metrics.
         n = 4096
         reference = [1.0] + [0.0] * (n - 1)
         current = [0.0, 1.0] + [0.0] * (n - 2)
@@ -103,7 +99,6 @@ class DriftTests(unittest.TestCase):
                 self.assertAlmostEqual(js_divergence(reference, reference, epsilon=epsilon), 0)
 
     def test_seeded_extreme_dynamic_range_invariants(self):
-        # Reproducible small sample of the independent numerical stress audit.
         import random
         rng = random.Random(20261201)
         for n in (2, 3, 10, 100):
@@ -121,7 +116,6 @@ class DriftTests(unittest.TestCase):
                         self.assertLessEqual(j, math.log(2) + 1e-12)
 
     def test_common_scale_invariance_across_extreme_magnitudes(self):
-        # A probability mass vector represents proportions, not absolute units.
         reference = [1.0, 2.0, 3.0]
         current = [3.0, 2.0, 1.0]
         baseline_psi = psi(reference, current)
@@ -134,13 +128,11 @@ class DriftTests(unittest.TestCase):
                 self.assertAlmostEqual(js_divergence(scaled_reference, scaled_current), baseline_js, places=12)
 
     def test_js_near_identical_nonnegative(self):
-        # Previously returned about -1.11e-16 from floating-point cancellation.
         reference = [0.8763676264726689, 0.3146778807984779]
         current = [0.8763676264729413, 0.31467788079841225]
         self.assertGreaterEqual(js_divergence(reference, current), 0.0)
 
     def test_duplicate_heavy_reference_detects_lost_rare_value(self):
-        # Right-side binning previously grouped both 0 and 1 into one bin.
         reference = [0.0] * 99 + [1.0]
         current = [0.0] * 100
         report = drift_report(reference, current, n_bins=10)
@@ -151,7 +143,6 @@ class DriftTests(unittest.TestCase):
         self.assertGreater(report['js_divergence_nats'], 0.0)
 
     def test_exact_quantile_edges_use_lower_bin(self):
-        # For a distinct-value reference, equality with an edge belongs below it.
         reference = [0.0, 1.0, 2.0, 3.0, 4.0]
         report = drift_report(reference, [1.0, 2.0, 3.0], n_bins=4)
         self.assertEqual(report['bin_edges'], [1.0, 2.0, 3.0])
@@ -161,7 +152,6 @@ class DriftTests(unittest.TestCase):
         self.assertGreater(report['js_divergence_nats'], 0.0)
 
     def test_subnormal_quantile_edges_preserve_reference_range(self):
-        # A weighted sum of identical minimum subnormals rounds to zero.
         tiny = math.ulp(0.0)
         for reference, current, expected_edge in (
             ([tiny, tiny], [2 * tiny], tiny),
