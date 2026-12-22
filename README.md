@@ -33,7 +33,7 @@ print(report["psi"], report["js_divergence_nats"])
 
 The sample-based API accepts finite Python `int` and `float` values; booleans are rejected even though Python treats them as integers. Non-numeric values, NaN, infinities, and integers too large to convert to a finite float are rejected with `ValueError`. Empty reference or current samples are also rejected.
 
-The lower-level PSI and Jensen–Shannon functions require two probability-mass vectors of equal, nonzero length. Each vector must contain only finite, nonnegative `int` or `float` values (not booleans), and each vector must have positive total mass. Invalid vector shapes or masses raise `ValueError`. The smoothing parameter `epsilon` must be strictly between 0 and 1.
+The lower-level PSI and Jensen–Shannon functions require two probability-mass vectors of equal, nonzero length. Each vector must contain only finite, nonnegative `int` or `float` values (not booleans), and each vector must have positive total mass. Invalid vector shapes or masses raise `ValueError`. The smoothing parameter `epsilon` must be a finite, non-boolean Python `int` or `float` strictly between 0 and 1; invalid types, NaN, infinities, and integers too large to convert to a finite float raise `ValueError`.
 
 ## Method and limitations
 
