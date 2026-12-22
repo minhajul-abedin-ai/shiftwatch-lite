@@ -57,8 +57,15 @@ def _distribution(values, edges):
 
 
 def _smooth(probabilities, epsilon):
-    if not 0 < epsilon < 1:
-        raise ValueError('epsilon must be between 0 and 1')
+    """Apply additive smoothing after validating epsilon as a finite real number."""
+    if isinstance(epsilon, bool) or not isinstance(epsilon, (int, float)):
+        raise ValueError('epsilon must be a finite number between 0 and 1')
+    try:
+        valid = math.isfinite(epsilon) and 0 < epsilon < 1
+    except (OverflowError, TypeError, ValueError):
+        valid = False
+    if not valid:
+        raise ValueError('epsilon must be a finite number between 0 and 1')
     total = sum(p + epsilon for p in probabilities)
     return [(p + epsilon) / total for p in probabilities]
 
