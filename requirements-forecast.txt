@@ -1,0 +1,3 @@
+# ShiftWatch Lite forecasting utilities use only the Python standard library.
+# No pip packages are required.
+# Supported interpreter: Python >= 3.10
