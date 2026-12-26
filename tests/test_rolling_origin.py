@@ -1,4 +1,5 @@
 import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -21,6 +22,15 @@ class RollingOriginTests(unittest.TestCase):
     def test_rejects_negative_demand(self):
         with self.assertRaisesRegex(ValueError, "finite nonnegative"):
             rolling_origin_baselines([1, -0.1, 3], 2, 1)
+
+    def test_large_finite_demands_produce_finite_metrics(self):
+        result = rolling_origin_baselines([1e308, 0.0], 1, 1)
+        for model in ("persistence", "seasonal_naive"):
+            self.assertTrue(math.isfinite(result[model]["mae"]))
+            self.assertTrue(math.isfinite(result[model]["rmse"]))
+            self.assertEqual(result[model]["mae"], 1e308)
+            self.assertEqual(result[model]["rmse"], 1e308)
+        json.dumps(result, allow_nan=False)
 
     def test_rejects_invalid_sizes_and_values(self):
         invalid = [
