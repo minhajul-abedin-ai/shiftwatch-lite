@@ -18,6 +18,10 @@ class RollingOriginTests(unittest.TestCase):
         result = rolling_origin_baselines([1, 2, 1, 2, 3, 4, 3, 4], 4, 2)
         self.assertEqual(result["seasonal_naive"]["forecasts"], [1, 2, 3, 4])
 
+    def test_rejects_negative_demand(self):
+        with self.assertRaisesRegex(ValueError, "finite nonnegative"):
+            rolling_origin_baselines([1, -0.1, 3], 2, 1)
+
     def test_rejects_invalid_sizes_and_values(self):
         invalid = [
             ([1, 2, 3], 1, 2), ([1, 2, 3, 4], 3, 0),
