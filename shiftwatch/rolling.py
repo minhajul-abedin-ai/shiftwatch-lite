@@ -35,10 +35,13 @@ def _validated_values(values):
 
 def _scores(actual, forecasts):
     errors = [observed - predicted for observed, predicted in zip(actual, forecasts)]
-    return {
-        "mae": mean(abs(error) for error in errors),
-        "rmse": math.sqrt(mean(error * error for error in errors)),
-    }
+    scale = max((abs(error) for error in errors), default=0.0)
+    if scale == 0.0:
+        return {"mae": 0.0, "rmse": 0.0}
+    normalized = [abs(error) / scale for error in errors]
+    mae = scale * (math.fsum(normalized) / len(normalized))
+    rmse = scale * math.sqrt(math.fsum(value * value for value in normalized) / len(normalized))
+    return {"mae": mae, "rmse": rmse}
 
 
 def rolling_origin_baselines(values, initial_train_size, season_length):
