@@ -22,13 +22,13 @@ def _validated_values(values):
     clean = []
     for value in iterator:
         if isinstance(value, bool) or not isinstance(value, (int, float)):
-            raise ValueError("demand values must be finite numbers")
+            raise ValueError("demand values must be finite nonnegative numbers")
         try:
             number = float(value)
         except (OverflowError, ValueError) as exc:
-            raise ValueError("demand values must be finite numbers") from exc
-        if not math.isfinite(number):
-            raise ValueError("demand values must be finite numbers")
+            raise ValueError("demand values must be finite nonnegative numbers") from exc
+        if not math.isfinite(number) or number < 0:
+            raise ValueError("demand values must be finite nonnegative numbers")
         clean.append(number)
     return clean
 
