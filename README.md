@@ -7,6 +7,7 @@
 ## Features
 - Reference-quantile binning with deterministic handling of ties
 - PSI and Jensen–Shannon divergence (in nats)
+- Explicit count and rate of current observations outside the reference minimum/maximum
 - JSON output suitable for ML monitoring pipelines
 - Standard-library-only Python package and CLI
 - Synthetic electricity-demand CSV example and unit tests
@@ -32,10 +33,10 @@ print(report["psi"], report["js_divergence_nats"])
 ## Method and limitations
 Reference quantile edges are fixed before evaluating the current sample. Repeated edges are deduplicated; values outside the reference range fall in the first/last bin. Probabilities use small smoothing to avoid log(0). JSD lies between 0 and ln(2).
 
-**These are descriptive statistics, not statistical significance tests or proof of model degradation.** No universal alert threshold is valid across datasets. This initial version handles finite numeric values only; it does not implement streaming storage, missing-value imputation, categorical features or conformal prediction.
+**These are descriptive statistics, not statistical significance tests or proof of model degradation.** The out-of-reference-range rate is the fraction of current observations strictly below the reference minimum or strictly above its maximum; values exactly at either boundary are in range. No universal alert threshold is valid across datasets. This initial version handles finite numeric values only; it does not implement streaming storage, missing-value imputation, categorical features or conformal prediction.
 
 ## Research connection
-Distribution-shift monitoring is relevant to electricity-demand forecasting and model reliability. The included demand data is **synthetic**, not a published research result. This utility does not reproduce or claim results from any manuscript.
+Distribution-shift monitoring is relevant to electricity-demand forecasting and model reliability. The included demand data is **synthetic**, not a published research result. This utility does not reproduce or claim results from any manuscript. The synthetic example can exercise the out-of-range diagnostic but is not a real GB demand observation.
 
 ## Project structure
 - `shiftwatch/`: package and CLI
