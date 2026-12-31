@@ -76,13 +76,23 @@ def js_divergence(reference_probs, current_probs, epsilon=1e-6):
 
 
 def drift_report(reference, current, n_bins=10, epsilon=1e-6):
-    """Compare numeric samples using reference-derived bin edges."""
+    """Compare numeric samples using reference-derived bins.
+
+    The out-of-reference-range diagnostic counts current observations strictly
+    below the reference minimum or strictly above the reference maximum.
+    """
     ref = _clean(reference)
     cur = _clean(current)
     edges = _bins(ref, n_bins)
     a = _distribution(ref, edges)
     b = _distribution(cur, edges)
+    ref_min = min(ref)
+    ref_max = max(ref)
+    out_of_range_count = sum(value < ref_min or value > ref_max for value in cur)
     return {'reference_count':len(ref), 'current_count':len(cur),
+            'reference_min':ref_min, 'reference_max':ref_max,
+            'out_of_reference_range_count':out_of_range_count,
+            'out_of_reference_range_rate':out_of_range_count / len(cur),
             'requested_bins':n_bins, 'effective_bins':len(a), 'bin_edges':edges,
             'reference_proportions':a, 'current_proportions':b,
             'psi':psi(a,b,epsilon), 'js_divergence_nats':js_divergence(a,b,epsilon),
