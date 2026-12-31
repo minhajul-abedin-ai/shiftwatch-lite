@@ -1,0 +1,2 @@
+# No third-party runtime dependencies.
+# ShiftWatch Lite uses the Python 3.10+ standard library only.
