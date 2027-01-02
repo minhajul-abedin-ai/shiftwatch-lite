@@ -45,3 +45,15 @@ Distribution-shift monitoring is relevant to electricity-demand forecasting and 
 
 ## License
 MIT. Contributions and reproducible bug reports are welcome.
+
+
+## Rolling-origin demand baselines
+
+A separate baseline evaluator supports chronological persistence and optional seasonal-naive forecasts. It is a forecasting baseline utility, not a substitute for the research model or drift metrics.
+
+```bash
+python scripts/evaluate_baselines.py examples/forecast_demand.csv --column demand --initial-train-size 10 --horizon 2 --step 2
+python -m unittest discover -s tests -v
+```
+
+The included demand series is synthetic. See [rolling-origin protocol](docs/ROLLING_ORIGIN_BASELINES.md) for assumptions and limitations.
